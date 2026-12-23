@@ -775,31 +775,30 @@
       currentAudio.src = "";
       currentAudio = null;
     }
-    if ("speechSynthesis" in window) {
+    if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
       window.speechSynthesis.cancel();
     }
     setSpeakingUI(false);
   }
 
-  function speakWithBrowserSynthesis(text, targetLang, sessionId) {
+  function speakWithBrowserSynthesis(text, targetLang, sessionId, voiceOverride) {
     if (!("speechSynthesis" in window)) {
       setSpeakingUI(false);
       setStatusIndicator("Speech not supported", false);
-      return;
+      return false;
     }
 
-    const voice = pickBestVoice(targetCode, targetLang ? targetLang.speech : targetCode);
-    if (!voice) {
-      setSpeakingUI(false);
-      setStatusIndicator("No voice for this language", false);
-      return;
-    }
-
+    const voice = voiceOverride || pickBestVoice(targetCode, targetLang ? targetLang.speech : targetCode);
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voice;
-    utterance.lang = voice.lang || (targetLang ? targetLang.speech : targetCode);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    } else {
+      utterance.lang = targetLang ? targetLang.speech : targetCode;
+    }
     utterance.rate = 0.92;
     utterance.pitch = 1.0;
+    utterance.volume = 1.0;
 
     utterance.onstart = () => {
       if (sessionId === speechSessionId) setSpeakingUI(true);
@@ -807,18 +806,27 @@
     utterance.onend = () => {
       if (sessionId === speechSessionId) setSpeakingUI(false);
     };
-    utterance.onerror = () => {
+    utterance.onerror = (event) => {
       if (sessionId === speechSessionId) {
         setSpeakingUI(false);
-        setStatusIndicator("Audio unavailable", false);
+        const reason = event && event.error ? ` (${event.error})` : "";
+        if (event && event.error === "canceled") return;
+        setStatusIndicator(`Audio unavailable${reason}`, false);
       }
     };
 
-    // Chrome sometimes drops audio if speak() runs in the same tick as cancel().
-    setTimeout(() => {
-      if (sessionId !== speechSessionId) return;
+    try {
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+      setSpeakingUI(true);
       window.speechSynthesis.speak(utterance);
-    }, 40);
+      return true;
+    } catch {
+      setSpeakingUI(false);
+      setStatusIndicator("Audio unavailable", false);
+      return false;
+    }
   }
 
   function playTtsChunks(chunks, langCode, targetLang, sessionId) {
@@ -841,6 +849,7 @@
       const audio = new Audio(url.toString());
       audio.referrerPolicy = "no-referrer";
       audio.preload = "auto";
+      audio.volume = 1.0;
       currentAudio = audio;
 
       audio.onended = () => {
@@ -851,16 +860,22 @@
       audio.onerror = () => {
         if (sessionId !== speechSessionId) return;
         currentAudio = null;
-        // Fall back seamlessly to the best matching browser voice.
-        speakWithBrowserSynthesis(chunks.slice(idx).join(" "), targetLang, sessionId);
+        if (!speakWithBrowserSynthesis(chunks.slice(idx).join(" "), targetLang, sessionId, null)) {
+          setStatusIndicator("No audio voice available", false);
+        }
       };
 
       setSpeakingUI(true);
-      audio.play().catch(() => {
-        if (sessionId !== speechSessionId) return;
-        currentAudio = null;
-        speakWithBrowserSynthesis(chunks.slice(idx).join(" "), targetLang, sessionId);
-      });
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          if (sessionId !== speechSessionId) return;
+          currentAudio = null;
+          if (!speakWithBrowserSynthesis(chunks.slice(idx).join(" "), targetLang, sessionId, null)) {
+            setStatusIndicator("Playback blocked by browser", false);
+          }
+        });
+      }
     };
 
     playNext();
@@ -877,20 +892,17 @@
     stopSpeech();
     const sessionId = speechSessionId;
     const targetLang = langByCode(targetCode);
-    const chunks = splitTextForTts(currentTranslation);
-    if (chunks.length === 0) return;
-
-    // If a high-quality online/neural browser voice exists, or offline, use it cleanly.
     const bestVoice = pickBestVoice(targetCode, targetLang ? targetLang.speech : targetCode);
-    const hasHighQualityLocal =
-      bestVoice &&
-      (!bestVoice.localService || /natural|neural|google|enhanced|premium/i.test(bestVoice.name));
 
-    if (!navigator.onLine || (hasHighQualityLocal && bestVoice.lang.toLowerCase().startsWith(targetCode.split("-")[0]))) {
-      speakWithBrowserSynthesis(currentTranslation, targetLang, sessionId);
+    // Call speechSynthesis synchronously inside the user click whenever the browser has a matching voice.
+    if (bestVoice || !navigator.onLine) {
+      speakWithBrowserSynthesis(currentTranslation, targetLang, sessionId, bestVoice);
       return;
     }
 
+    // Only use MP3 TTS directly when the browser has no installed voice for this language.
+    const chunks = splitTextForTts(currentTranslation);
+    if (chunks.length === 0) return;
     playTtsChunks(chunks, targetCode, targetLang, sessionId);
   }
 
@@ -968,94 +980,124 @@
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       micBtn.addEventListener("click", () => {
-        showValidation("Voice input is not supported in this browser. Type or paste text instead.");
+        showValidation("Voice input is not supported in this browser. Open in Chrome or Edge.");
       });
       return;
     }
 
-    recognition = new SpeechRecognition();
-    recognition.interimResults = true;
-    recognition.continuous = false;
-    recognition.maxAlternatives = 3;
-
-    recognition.onstart = () => {
-      speechTranscriptBuffer = "";
-      stoppedManually = false;
-      clearValidation();
-      const recLang = resolveRecognitionLang();
-      listeningTitle.textContent = `Listening in ${labelForCode(recLang.code)}…`;
-      listeningDetail.textContent = recLang.isAutoFallback
-        ? "Speak clearly. Choose your spoken language above for non-English speech."
-        : "Speak clearly into your microphone.";
-      setListeningUI(true);
-    };
-
-    recognition.onresult = (event) => {
-      let finalText = "";
-      let interimText = "";
-      for (let i = 0; i < event.results.length; i += 1) {
-        const chunk = event.results[i][0].transcript;
-        if (event.results[i].isFinal) {
-          finalText += chunk + " ";
-        } else {
-          interimText += chunk;
-        }
-      }
-      const combined = (finalText + interimText).replace(/\s+/g, " ").trim();
-      speechTranscriptBuffer = combined;
-      if (combined) {
-        listeningDetail.textContent = combined;
-        sourceText.value = combined.slice(0, MAX_CHARS);
-        updateInputControls();
-      }
-    };
-
-    recognition.onerror = (event) => {
-      speechTranscriptBuffer = "";
-      stoppedManually = false;
-      setListeningUI(false);
-      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        showValidation("Microphone access was blocked. Allow permission in your browser.");
-      } else if (event.error === "no-speech") {
-        showValidation("No speech detected. Move closer to the mic and try again.");
-      } else if (event.error === "audio-capture") {
-        showValidation("No microphone was found. Check your audio input device.");
-      } else if (event.error !== "aborted") {
-        showValidation("Could not hear clearly. Try speaking again.");
-      }
-    };
-
-    recognition.onend = () => {
-      const heard = speechTranscriptBuffer.trim();
-      const wasActive = isListening || stoppedManually;
-      speechTranscriptBuffer = "";
-      stoppedManually = false;
-      if (isListening) {
-        setListeningUI(false);
-      }
-      if (wasActive && heard) {
-        sourceText.value = heard.slice(0, MAX_CHARS);
-        updateInputControls();
-        translateText();
-      }
-    };
-
     micBtn.addEventListener("click", () => {
-      if (isListening) {
+      if (isListening && recognition) {
         stoppedManually = true;
-        recognition.stop();
+        try {
+          recognition.stop();
+        } catch {
+          setListeningUI(false);
+        }
         return;
       }
+
       cancelActiveRequest();
       stopSpeech();
       closeLangMenu();
+      clearValidation();
+
+      // Create a fresh SpeechRecognition instance each session to avoid Chrome's stale-instance bug.
+      const instance = new SpeechRecognition();
       const recLang = resolveRecognitionLang();
-      recognition.lang = recLang.locale;
-      try {
-        recognition.start();
-      } catch {
+      instance.lang = recLang.locale;
+      instance.interimResults = true;
+      instance.continuous = false;
+      instance.maxAlternatives = 1;
+      recognition = instance;
+
+      speechTranscriptBuffer = "";
+      stoppedManually = false;
+
+      instance.onstart = () => {
+        if (recognition !== instance) return;
+        listeningTitle.textContent = `Listening in ${labelForCode(recLang.code)}…`;
+        listeningDetail.textContent = recLang.isAutoFallback
+          ? "Starting microphone… Pick your spoken language above for non-English speech."
+          : "Starting microphone… Speak clearly.";
+        setListeningUI(true);
+      };
+
+      instance.onaudiostart = () => {
+        if (recognition !== instance || speechTranscriptBuffer) return;
+        listeningDetail.textContent = recLang.isAutoFallback
+          ? "Microphone active — speak now (pick your language above for non-English)."
+          : "Microphone active — speak now.";
+      };
+
+      instance.onresult = (event) => {
+        if (recognition !== instance) return;
+        let finalText = "";
+        let interimText = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          const chunk = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += chunk + " ";
+          } else {
+            interimText += chunk;
+          }
+        }
+        const combined = (finalText + interimText).replace(/\s+/g, " ").trim();
+        speechTranscriptBuffer = combined;
+        if (combined) {
+          listeningDetail.textContent = combined;
+          sourceText.value = combined.slice(0, MAX_CHARS);
+          updateInputControls();
+        }
+      };
+
+      instance.onerror = (event) => {
+        if (recognition !== instance) return;
+        speechTranscriptBuffer = "";
+        stoppedManually = false;
         setListeningUI(false);
-        showValidation("Microphone is busy. Wait a moment and try again.");
+
+        const code = event && event.error;
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          showValidation("Microphone permission blocked. Allow mic access in your browser address bar.");
+        } else if (code === "no-speech") {
+          showValidation("No speech detected. Check your selected microphone and speak closer.");
+        } else if (code === "audio-capture") {
+          showValidation("No microphone found. Check your mic connection and system settings.");
+        } else if (code === "network") {
+          showValidation("Speech recognition service unreachable. Try Chrome or Edge with internet access.");
+        } else if (code === "language-not-supported") {
+          showValidation(`Voice input isn't supported for ${labelForCode(recLang.code)} in this browser.`);
+        } else if (code && code !== "aborted") {
+          showValidation(`Voice input error (${code}). Please try again.`);
+        }
+      };
+
+      instance.onend = () => {
+        if (recognition !== instance) return;
+        const heard = speechTranscriptBuffer.trim();
+        const wasActive = isListening || stoppedManually;
+        speechTranscriptBuffer = "";
+        stoppedManually = false;
+        recognition = null;
+        if (isListening) {
+          setListeningUI(false);
+        }
+        if (wasActive && heard) {
+          sourceText.value = heard.slice(0, MAX_CHARS);
+          updateInputControls();
+          translateText();
+        }
+      };
+
+      try {
+        listeningTitle.textContent = `Listening in ${labelForCode(recLang.code)}…`;
+        listeningDetail.textContent = "Requesting microphone access…";
+        setListeningUI(true);
+        instance.start();
+      } catch (err) {
+        recognition = null;
+        setListeningUI(false);
+        showValidation("Could not start microphone. Allow mic access and try again.");
       }
     });
   }
