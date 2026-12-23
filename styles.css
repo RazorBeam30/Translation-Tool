@@ -499,24 +499,54 @@ a:focus-visible {
 
 .history-search {
   width: 100%;
-  min-height: 42px;
-  padding: 9px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-soft);
+  min-height: 44px;
+  padding: 10px 16px 10px 42px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230070b0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 15px center;
+  background-size: 16px 16px;
   color: var(--ink);
   font: inherit;
   font-size: 0.94rem;
+  box-shadow: 0 1px 2px rgba(22, 33, 48, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .history-search::placeholder {
   color: #607185;
 }
 
+.history-search:hover {
+  border-color: var(--line-strong);
+}
+
+.history-search:focus,
 .history-search:focus-visible {
-  outline: 2.5px solid var(--pocket-blue);
-  outline-offset: 2px;
-  background: var(--surface);
+  outline: none;
+  border-color: var(--pocket-blue);
+  box-shadow: 0 0 0 3px rgba(0, 112, 176, 0.18);
+  background-color: var(--surface);
+}
+
+.history-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background-color: var(--surface-soft);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23005a8e' stroke-width='2.8' stroke-linecap='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+}
+
+.history-search::-webkit-search-cancel-button:hover {
+  background-color: #dcebf5;
 }
 
 .section-title {
