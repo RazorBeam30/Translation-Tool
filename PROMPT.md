@@ -3,7 +3,7 @@
 Build a clean, single-page web app for Doraemon's **Translation Tool** (Translation Konjac) using plain HTML, CSS, and JavaScript so it runs directly in any modern browser with no build step.
 
 ## Visual Style & Layout
-- Daylight, friendly pocket-gadget look using a cool sky-washed porcelain background (`#F4F8FB`), crisp white panes (`#FFFFFF`), deep slate-navy text (`#162130`), cobalt pocket blue (`#0070B0`) for primary actions (high contrast for accessibility), subtle bell yellow (`#F2BE22`) on the small Konjac SVG mark, and red (`#D9383A`) only for errors or clearing history.
+- Daylight, friendly pocket-gadget look using a cool sky-washed porcelain background (`#F4F8FB`), crisp white panes (`#FFFFFF`), deep slate-navy text (`#162130`), cobalt pocket blue (`#0070B0`) for primary actions (high contrast for accessibility), subtle bell yellow (`#F2BE22`) on the small Konjac SVG mark, and red (`#C2292B`) only for errors or clearing history.
 - Use `Plus Jakarta Sans` with multilingual system fallbacks for Japanese, Devanagari, Telugu, and Korean.
 - Centered container (`max-width: 960px`), starting immediately inside the translator with no marketing banner or filler.
 - Desktop shows the input and output panes side by side; mobile (`< 720px`) stacks them vertically with the language swap bar in between.

@@ -202,7 +202,17 @@
     copyBtn.disabled = false;
   }
 
+  function cancelActiveRequest() {
+    if (activeRequest) {
+      const stale = activeRequest;
+      activeRequest = null;
+      stale.abort();
+    }
+    setBusy(false);
+  }
+
   function resetOutput() {
+    cancelActiveRequest();
     stopSpeech();
     clearTimeout(copyTimer);
     copyLabel.textContent = "Copy";
@@ -285,6 +295,8 @@
   }
 
   async function translateText() {
+    cancelActiveRequest();
+
     const raw = sourceText.value.trim();
     if (!raw) {
       showError("Type a word or sentence first, then press Translate.");
@@ -302,9 +314,6 @@
       return;
     }
 
-    if (activeRequest) {
-      activeRequest.abort();
-    }
     const controller = new AbortController();
     activeRequest = controller;
     const timeoutId = setTimeout(() => controller.abort(), 9000);
@@ -350,6 +359,7 @@
   }
 
   function swapLanguages() {
+    cancelActiveRequest();
     stopSpeech();
     const prevSrc = sourceSelect.value;
     sourceSelect.value = targetSelect.value;
@@ -362,7 +372,7 @@
       updateInputControls();
       showOutput(prevInput, "Swapped");
     } else {
-      errorBox.hidden = true;
+      resetOutput();
     }
   }
 
@@ -596,6 +606,9 @@
   }
 
   function renderHistory(items = loadHistory()) {
+    if (items.length === 0) {
+      historySearchInput.value = "";
+    }
     const query = historySearchInput.value.trim().toLowerCase();
     const filtered = query
       ? items.filter((item) => {
@@ -658,6 +671,7 @@
 
       openBtn.append(srcSpan, tgtSpan, metaSpan);
       openBtn.addEventListener("click", () => {
+        cancelActiveRequest();
         sourceSelect.value = item.src;
         targetSelect.value = item.tgt;
         syncLanguageMeta();
