@@ -10,4 +10,4 @@ Key Features:
 - Supports communication across languages
 - No language learning required
 - Helps people communicate worldwide
-Name: P. Yashwanth Kumar
+Name: P. Jayanth Kumar
