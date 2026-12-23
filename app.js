@@ -1064,7 +1064,12 @@
         } else if (code === "audio-capture") {
           showValidation("No microphone found. Check your mic connection and system settings.");
         } else if (code === "network") {
-          showValidation("Speech recognition service unreachable. Try Chrome or Edge with internet access.");
+          const isBrave = Boolean(navigator.brave);
+          showValidation(
+            isBrave
+              ? "Brave blocks built-in browser voice input. Click the text box and press Win+H, or open in Chrome/Edge."
+              : "Speech recognition service unreachable. Try Chrome or Edge with internet access, or press Win+H."
+          );
         } else if (code === "language-not-supported") {
           showValidation(`Voice input isn't supported for ${labelForCode(recLang.code)} in this browser.`);
         } else if (code && code !== "aborted") {
