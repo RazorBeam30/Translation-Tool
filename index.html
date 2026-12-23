@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>Galactic Translator</title>
   <meta name="description" content="Translate text and speech between languages, so you can talk with anyone.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -180,9 +181,9 @@
                 <div class="listening-overlay" id="listening-overlay" hidden>
                   <div class="feedback-title">
                     <img src="assets/icon-listening-wave.svg" width="20" height="20" alt="" aria-hidden="true">
-                    <span>Listening…</span>
+                    <span id="listening-title">Listening…</span>
                   </div>
-                  <p class="feedback-detail">Speak into your microphone.</p>
+                  <p class="feedback-detail" id="listening-detail">Speak into your microphone.</p>
                 </div>
 
                 <div class="validation-row" id="validation-row" role="alert" hidden>
