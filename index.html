@@ -3,167 +3,337 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Translation Tool — Doraemon Gadget</title>
-  <meta name="description" content="Instant language translator inspired by Doraemon's Translation Konjac.">
+  <title>Galactic Translator</title>
+  <meta name="description" content="Translate text and speech between languages, so you can talk with anyone.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="page">
-    <header class="header">
-      <div class="brand">
-        <svg class="konjac-mark" id="konjac-mark" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-          <rect x="6" y="10" width="36" height="28" rx="9" fill="#0086C9" opacity="0.14"/>
-          <path d="M9 17.5C9 12.8 12.8 9 17.5 9H30.5C35.2 9 39 12.8 39 17.5V29.5C39 34.2 35.2 38 30.5 38H17.5C12.8 38 9 34.2 9 29.5V17.5Z" fill="#C7D5E2" stroke="#0086C9" stroke-width="2.2"/>
-          <path d="M15 16.5C15 15.1 16.1 14 17.5 14H26" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.9"/>
-          <circle cx="19" cy="24.5" r="1.9" fill="#162130"/>
-          <circle cx="29" cy="24.5" r="1.9" fill="#162130"/>
-          <path d="M20.5 29.2C22 30.8 26 30.8 27.5 29.2" stroke="#162130" stroke-width="2" stroke-linecap="round" fill="none"/>
-          <circle cx="37" cy="11" r="5" fill="#F2BE22" stroke="#162130" stroke-width="1.8"/>
-          <line x1="33.5" y1="11.5" x2="40.5" y2="11.5" stroke="#162130" stroke-width="1.4"/>
-        </svg>
-        <div>
-          <h1 class="title">Translation Tool</h1>
-          <p class="subtitle">Type or speak a phrase to understand and say it in another language.</p>
-        </div>
+  <div class="app-shell">
+    <header class="site-nav">
+      <div class="site-nav-inner">
+        <button type="button" class="brand-btn" id="brand-home-btn" aria-label="Galactic Translator Home">
+          <span class="brand-symbol" aria-hidden="true">
+            <img class="brand-speech-lower" src="assets/brand-speech-lower.svg" width="17" height="15" alt="">
+            <img class="brand-speech-upper" src="assets/brand-speech-upper.svg" width="17" height="16" alt="">
+          </span>
+          <span class="brand-name">Galactic Translator</span>
+        </button>
+
+        <nav class="primary-nav" aria-label="Primary">
+          <button type="button" class="nav-tab is-active" id="nav-home" data-view="home" aria-current="page">
+            Home
+          </button>
+          <button type="button" class="nav-tab" id="nav-translator" data-view="translator">
+            Translator
+          </button>
+          <button type="button" class="nav-tab" id="nav-history" data-view="history">
+            History
+            <span class="nav-count" id="history-count">0</span>
+          </button>
+        </nav>
       </div>
-      <button type="button" class="history-nav-btn" id="history-toggle-btn" aria-controls="history-view" aria-expanded="false">
-        <span id="history-toggle-label">History</span>
-        <span class="count-pill" id="history-count">0</span>
-      </button>
     </header>
 
     <main>
-      <div id="translator-view">
-      <section class="translator" aria-label="Translator">
-        <div class="lang-bar">
-          <label class="lang-field">
-            <span class="sr-only">Source language</span>
-            <select id="source-lang" aria-label="Source language"></select>
-          </label>
+      <!-- Screen 01: Home -->
+      <section class="view-home" id="home-view" aria-label="Galactic Translator home">
+        <div class="product-hero">
+          <div class="product-intro">
+            <div class="name-purpose">
+              <h1 class="hero-title">Galactic<br>Translator</h1>
+              <p class="hero-subtitle">Translate text and speech between languages, so you can talk with anyone.</p>
+            </div>
+            <button type="button" class="btn-primary" id="start-translating-btn">
+              <span>Start Translating</span>
+              <img src="assets/arrow-right.svg" width="18" height="18" alt="" aria-hidden="true">
+            </button>
+          </div>
 
-          <button type="button" class="icon-btn swap-btn" id="swap-btn" title="Swap languages" aria-label="Swap source and target languages">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 10h14l-4-4"/>
-              <path d="M17 14H3l4 4"/>
-            </svg>
-          </button>
-
-          <label class="lang-field">
-            <span class="sr-only">Target language</span>
-            <select id="target-lang" aria-label="Target language"></select>
-          </label>
+          <figure class="device-plate">
+            <div class="device-stage" aria-label="Handheld translation gadget concept">
+              <div class="device-canvas">
+                <div class="device-layer device-lower-housing">
+                  <div class="device-iso device-iso-lower">
+                    <img src="assets/device-lower-housing.svg" alt="">
+                  </div>
+                </div>
+                <div class="device-layer device-upper-housing">
+                  <div class="device-iso device-iso-upper">
+                    <img src="assets/device-upper-housing.svg" alt="">
+                  </div>
+                </div>
+                <div class="device-layer device-faceplate">
+                  <div class="device-iso device-iso-faceplate">
+                    <img src="assets/device-faceplate.svg" alt="">
+                  </div>
+                </div>
+                <div class="device-layer device-display">
+                  <div class="device-iso device-iso-display">
+                    <img src="assets/device-display.svg" alt="">
+                  </div>
+                </div>
+                <div class="device-layer device-speaker">
+                  <div class="device-iso device-iso-speaker">
+                    <img src="assets/device-speaker.svg" alt="">
+                  </div>
+                </div>
+                <div class="device-layer device-status-lamp">
+                  <div class="device-iso device-iso-lamp">
+                    <img src="assets/device-status-lamp.svg" alt="">
+                  </div>
+                </div>
+                <div class="device-layer device-dial-seat">
+                  <div class="device-iso device-iso-dial-seat">
+                    <img src="assets/device-dial-seat.svg" alt="">
+                  </div>
+                </div>
+                <div class="device-layer device-thumb-dial">
+                  <div class="device-iso device-iso-thumb-dial">
+                    <img src="assets/device-thumb-dial.svg" alt="">
+                  </div>
+                </div>
+                <div class="device-layer device-screws">
+                  <div class="device-iso device-iso-screws">
+                    <img src="assets/device-screws.svg" alt="">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption class="device-caption">
+              <span class="caption-primary">Handheld translator</span>
+              <span class="caption-secondary">Product concept</span>
+            </figcaption>
+          </figure>
         </div>
 
-        <div class="panes">
-          <div class="pane pane-input">
-            <div class="pane-head">
-              <span class="pane-label" id="source-label">English</span>
-              <button type="button" class="ghost-btn clear-btn" id="clear-btn" aria-label="Clear input text" hidden>Clear</button>
-            </div>
-            <textarea
-              id="source-text"
-              class="text-input"
-              maxlength="500"
-              rows="5"
-              placeholder="Write something to translate..."
-              aria-label="Text to translate"
-            ></textarea>
-            <div class="pane-foot">
-              <div class="foot-left">
-                <button type="button" class="tool-btn" id="mic-btn" hidden aria-pressed="false" title="Speak to type">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="3" width="6" height="11" rx="3"/>
-                    <path d="M5 10a7 7 0 0 0 14 0"/>
-                    <line x1="12" y1="17" x2="12" y2="21"/>
-                  </svg>
-                  <span id="mic-label">Speak</span>
-                </button>
-                <span class="char-count" id="char-count">0 / 500</span>
-              </div>
-              <button type="button" class="primary-btn" id="translate-btn">Translate</button>
+        <div class="features-strip">
+          <div class="feature-item">
+            <span class="feature-icon-box" aria-hidden="true">
+              <img src="assets/feat-text.svg" width="20" height="20" alt="">
+            </span>
+            <div class="feature-copy">
+              <h2 class="feature-title">Text translation</h2>
+              <p class="feature-desc">Type or paste a phrase to translate it.</p>
             </div>
           </div>
 
-          <div class="pane pane-output">
-            <div class="pane-head">
-              <span class="pane-label" id="target-label">Japanese</span>
-              <span class="status-text" id="status-text" role="status" aria-live="polite"></span>
+          <div class="feature-item feature-divider">
+            <span class="feature-icon-box" aria-hidden="true">
+              <img src="assets/feat-voice.svg" width="20" height="20" alt="">
+            </span>
+            <div class="feature-copy">
+              <h2 class="feature-title">Voice input</h2>
+              <p class="feature-desc">Speak instead of typing.</p>
             </div>
+          </div>
 
-            <div class="output-body" id="output-body">
-              <p class="output-placeholder" id="output-placeholder">Your translation will appear here.</p>
-              <p class="output-text" id="output-text" hidden></p>
-              <div class="error-box" id="error-box" role="alert" hidden>
-                <p id="error-message"></p>
-                <button type="button" class="ghost-btn retry-btn" id="retry-btn">Try again</button>
-              </div>
-            </div>
-
-            <div class="pane-foot">
-              <div class="foot-left">
-                <button type="button" class="tool-btn" id="listen-btn" disabled aria-pressed="false">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-                    <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-                    <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/>
-                  </svg>
-                  <span id="listen-label">Listen</span>
-                </button>
-                <button type="button" class="tool-btn" id="copy-btn" disabled>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="9" width="13" height="13" rx="2"/>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                  </svg>
-                  <span id="copy-label">Copy</span>
-                </button>
-              </div>
-              <span class="shortcut-hint">Ctrl+Enter to translate</span>
+          <div class="feature-item feature-divider">
+            <span class="feature-icon-box" aria-hidden="true">
+              <img src="assets/feat-detect.svg" width="20" height="20" alt="">
+            </span>
+            <div class="feature-copy">
+              <h2 class="feature-title">Language detection</h2>
+              <p class="feature-desc">Start without choosing a source language.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="quick-section" aria-label="Quick phrases">
-        <h2 class="section-title">Quick phrases</h2>
-        <div class="chip-list" id="quick-phrases"></div>
-      </section>
-      </div>
+      <!-- Screens 02–09: Translator Workspace -->
+      <section class="view-workspace" id="translator-view" aria-label="Translator workspace" hidden>
+        <div class="workspace-intro">
+          <h1 class="workspace-title">Translate text</h1>
+          <p class="workspace-subtitle">Type, paste, or speak to translate into another language.</p>
+        </div>
 
-      <section class="history-screen" id="history-view" aria-label="Translation history" hidden>
-        <div class="history-topbar">
+        <div class="translation-console" id="translation-console">
+          <div class="console-panels">
+            <!-- Source Panel -->
+            <div class="panel source-panel">
+              <div class="lang-control">
+                <span class="lang-label" id="source-lang-label">Source language</span>
+                <button
+                  type="button"
+                  class="lang-selector"
+                  id="source-selector"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="source-lang-label source-selected-text"
+                >
+                  <span id="source-selected-text">Detect Language</span>
+                  <img class="selector-chevron" id="source-chevron" src="assets/chevron-down.svg" width="16" height="16" alt="" aria-hidden="true">
+                </button>
+              </div>
+
+              <div class="text-box source-box" id="source-box">
+                <textarea
+                  id="source-text"
+                  class="source-textarea"
+                  maxlength="5000"
+                  placeholder="Type or paste text here…"
+                  aria-label="Source text"
+                ></textarea>
+
+                <div class="listening-overlay" id="listening-overlay" hidden>
+                  <div class="feedback-title">
+                    <img src="assets/icon-listening-wave.svg" width="20" height="20" alt="" aria-hidden="true">
+                    <span>Listening…</span>
+                  </div>
+                  <p class="feedback-detail">Speak into your microphone.</p>
+                </div>
+
+                <div class="validation-row" id="validation-row" role="alert" hidden>
+                  <img src="assets/icon-validation.svg" width="16" height="16" alt="" aria-hidden="true">
+                  <span id="validation-message">Enter text or use the microphone to continue.</span>
+                </div>
+              </div>
+
+              <div class="panel-controls">
+                <div class="field-actions">
+                  <button type="button" class="control-btn control-btn-bordered" id="mic-btn" aria-pressed="false">
+                    <img id="mic-icon" src="assets/icon-voice.svg" width="16" height="16" alt="" aria-hidden="true">
+                    <span id="mic-label">Voice input</span>
+                  </button>
+                  <button type="button" class="control-btn control-btn-ghost" id="clear-btn" disabled>
+                    <img id="clear-icon" src="assets/icon-clear-muted.svg" width="16" height="16" alt="" aria-hidden="true">
+                    <span>Clear</span>
+                  </button>
+                </div>
+                <span class="char-count" id="char-count">0 / 5,000</span>
+              </div>
+            </div>
+
+            <!-- Swap Lane -->
+            <div class="swap-lane">
+              <button type="button" class="swap-btn" id="swap-btn" title="Swap languages" aria-label="Swap source and target languages">
+                <img src="assets/icon-swap.svg" width="20" height="20" alt="" aria-hidden="true">
+              </button>
+            </div>
+
+            <!-- Target Panel -->
+            <div class="panel target-panel">
+              <div class="lang-control">
+                <span class="lang-label" id="target-lang-label">Target language</span>
+                <button
+                  type="button"
+                  class="lang-selector"
+                  id="target-selector"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="target-lang-label target-selected-text"
+                >
+                  <span id="target-selected-text">Spanish</span>
+                  <img class="selector-chevron" id="target-chevron" src="assets/chevron-down.svg" width="16" height="16" alt="" aria-hidden="true">
+                </button>
+              </div>
+
+              <div class="text-box target-box" id="target-box">
+                <p class="output-placeholder" id="output-placeholder">Your translation will appear here.</p>
+                <p class="output-text" id="output-text" hidden></p>
+
+                <div class="feedback-block" id="translating-block" role="status" aria-live="polite" hidden>
+                  <div class="feedback-title">
+                    <img class="spin-icon" src="assets/icon-spinner-cyan.svg" width="20" height="20" alt="" aria-hidden="true">
+                    <span id="translating-label">Translating…</span>
+                  </div>
+                </div>
+
+                <div class="feedback-block" id="error-block" role="alert" hidden>
+                  <div class="feedback-title">
+                    <img src="assets/icon-error.svg" width="20" height="20" alt="" aria-hidden="true">
+                    <span id="error-title">Couldn’t translate</span>
+                  </div>
+                  <p class="feedback-detail" id="error-detail">Check your connection and try again.</p>
+                </div>
+              </div>
+
+              <div class="panel-controls">
+                <div class="field-actions">
+                  <button type="button" class="control-btn control-btn-ghost" id="listen-btn" disabled aria-pressed="false">
+                    <img id="listen-icon" src="assets/icon-listen-muted.svg" width="16" height="16" alt="" aria-hidden="true">
+                    <span id="listen-label">Listen</span>
+                  </button>
+                  <button type="button" class="control-btn control-btn-ghost" id="copy-btn" disabled>
+                    <img id="copy-icon" src="assets/icon-copy-muted.svg" width="16" height="16" alt="" aria-hidden="true">
+                    <span id="copy-label">Copy translation</span>
+                  </button>
+                </div>
+
+                <div class="status-indicator" id="status-indicator" role="status" aria-live="polite" hidden>
+                  <img id="status-icon" src="assets/icon-check.svg" width="16" height="16" alt="" aria-hidden="true">
+                  <span id="status-text">Translated</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Footer Bar -->
+          <div class="console-actions">
+            <button type="button" class="example-btn" id="example-btn">
+              <img src="assets/icon-example.svg" width="18" height="18" alt="" aria-hidden="true">
+              <span>Try an example</span>
+            </button>
+
+            <button type="button" class="btn-primary" id="translate-btn">
+              <span id="translate-btn-label">Translate</span>
+              <img id="translate-btn-icon" src="assets/arrow-right.svg" width="18" height="18" alt="" aria-hidden="true">
+            </button>
+          </div>
+
+          <!-- Searchable Language Popover (Screen 07) -->
+          <div class="lang-menu" id="lang-menu" role="dialog" aria-label="Choose language" hidden>
+            <div class="lang-menu-search-wrap">
+              <img src="assets/icon-search.svg" width="16" height="16" alt="" aria-hidden="true">
+              <input
+                type="search"
+                id="lang-search"
+                class="lang-menu-search"
+                placeholder="Search languages"
+                aria-label="Search languages"
+                autocomplete="off"
+              >
+            </div>
+            <div class="lang-options" id="lang-options" role="listbox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- History Screen (Preserved Feature, Styled in Galactic Translator Theme) -->
+      <section class="view-workspace" id="history-view" aria-label="Translation history" hidden>
+        <div class="workspace-intro history-intro">
           <div>
-            <h2 class="history-heading">Translation history</h2>
-            <p class="history-sub" id="history-summary">Saved translations appear here.</p>
+            <h1 class="workspace-title">History</h1>
+            <p class="workspace-subtitle" id="history-summary">Saved translations appear here.</p>
           </div>
-          <div class="history-actions">
-            <button type="button" class="tool-btn" id="back-to-translator-btn">Back to translator</button>
-            <button type="button" class="ghost-btn danger-btn" id="clear-history-btn" hidden>Clear all</button>
+          <div class="history-intro-actions">
+            <button type="button" class="control-btn control-btn-bordered" id="back-to-translator-btn">Back to translator</button>
+            <button type="button" class="control-btn control-btn-ghost danger-action" id="clear-history-btn" hidden>Clear all</button>
           </div>
         </div>
 
-        <label class="history-search-wrap" for="history-search">
-          <span class="sr-only">Search saved translations</span>
-          <input
-            type="search"
-            id="history-search"
-            class="history-search"
-            placeholder="Search phrases or languages..."
-            autocomplete="off"
-          >
-        </label>
+        <div class="translation-console history-console">
+          <div class="history-toolbar">
+            <div class="lang-menu-search-wrap history-search-box" id="history-search-wrap">
+              <img src="assets/icon-search.svg" width="16" height="16" alt="" aria-hidden="true">
+              <input
+                type="search"
+                id="history-search"
+                class="lang-menu-search"
+                placeholder="Search phrases or languages…"
+                aria-label="Search saved translations"
+                autocomplete="off"
+              >
+            </div>
+          </div>
 
-        <div class="history-list" id="history-list"></div>
-        <p class="empty-history" id="empty-history">Translations you run are saved here for quick replay.</p>
+          <div class="history-list" id="history-list"></div>
+          <p class="history-empty" id="empty-history">Translations you run are saved here for quick replay.</p>
+        </div>
       </section>
     </main>
-
-    <footer class="footer">
-      <span>Translation Tool &bull; Built by P. Jayanth Kumar</span>
-      <span>Live translation with an offline Konjac phrasebook fallback</span>
-    </footer>
   </div>
 
   <script src="app.js"></script>
