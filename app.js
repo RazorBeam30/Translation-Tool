@@ -192,6 +192,8 @@
   }
 
   function showOutput(text, status) {
+    clearTimeout(copyTimer);
+    copyLabel.textContent = "Copy";
     currentTranslation = text;
     errorBox.hidden = true;
     outputPlaceholder.hidden = true;
