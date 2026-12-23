@@ -29,12 +29,14 @@
           <p class="subtitle">Type or speak a phrase to understand and say it in another language.</p>
         </div>
       </div>
-      <a class="history-jump" href="#history-section" id="history-jump">
-        History <span class="count-pill" id="history-count">0</span>
-      </a>
+      <button type="button" class="history-nav-btn" id="history-toggle-btn" aria-controls="history-view" aria-expanded="false">
+        <span id="history-toggle-label">History</span>
+        <span class="count-pill" id="history-count">0</span>
+      </button>
     </header>
 
     <main>
+      <div id="translator-view">
       <section class="translator" aria-label="Translator">
         <div class="lang-bar">
           <label class="lang-field">
@@ -128,12 +130,31 @@
         <h2 class="section-title">Quick phrases</h2>
         <div class="chip-list" id="quick-phrases"></div>
       </section>
+      </div>
 
-      <section class="history-section" id="history-section" aria-label="Recent translations">
-        <div class="section-head">
-          <h2 class="section-title">Recent translations</h2>
-          <button type="button" class="ghost-btn danger-btn" id="clear-history-btn" hidden>Clear history</button>
+      <section class="history-screen" id="history-view" aria-label="Translation history" hidden>
+        <div class="history-topbar">
+          <div>
+            <h2 class="history-heading">Translation history</h2>
+            <p class="history-sub" id="history-summary">Saved translations appear here.</p>
+          </div>
+          <div class="history-actions">
+            <button type="button" class="tool-btn" id="back-to-translator-btn">Back to translator</button>
+            <button type="button" class="ghost-btn danger-btn" id="clear-history-btn" hidden>Clear all</button>
+          </div>
         </div>
+
+        <label class="history-search-wrap" for="history-search">
+          <span class="sr-only">Search saved translations</span>
+          <input
+            type="search"
+            id="history-search"
+            class="history-search"
+            placeholder="Search phrases or languages..."
+            autocomplete="off"
+          >
+        </label>
+
         <div class="history-list" id="history-list"></div>
         <p class="empty-history" id="empty-history">Translations you run are saved here for quick replay.</p>
       </section>

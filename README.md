@@ -11,7 +11,7 @@
 - Listen aloud via browser text-to-speech (`speechSynthesis`)
 - Voice input when supported by the browser (Web Speech Recognition)
 - One-tap language swap, copy-to-clipboard, and quick starter phrases
-- Recent translations saved in `localStorage` for quick replay
+- Dedicated **History screen** (search/filter, timestamps, individual **Remove**, tap-to-restore, and **Clear all**) stored in `localStorage`
 
 **Name:** P. Jayanth Kumar
 

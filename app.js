@@ -123,11 +123,20 @@
   const copyLabel = document.getElementById("copy-label");
   const charCount = document.getElementById("char-count");
   const quickPhrasesEl = document.getElementById("quick-phrases");
+  const translatorView = document.getElementById("translator-view");
+  const historyView = document.getElementById("history-view");
+  const historyToggleBtn = document.getElementById("history-toggle-btn");
+  const historyToggleLabel = document.getElementById("history-toggle-label");
+  const backToTranslatorBtn = document.getElementById("back-to-translator-btn");
+  const historySearchInput = document.getElementById("history-search");
+  const historySummaryEl = document.getElementById("history-summary");
   const historyListEl = document.getElementById("history-list");
   const emptyHistoryEl = document.getElementById("empty-history");
   const clearHistoryBtn = document.getElementById("clear-history-btn");
   const historyCountEl = document.getElementById("history-count");
   const konjacMark = document.getElementById("konjac-mark");
+
+  let isHistoryOpen = false;
 
   let currentTranslation = "";
   let copyTimer = null;
@@ -548,21 +557,90 @@
           item.input.toLowerCase() === entry.input.toLowerCase()
         )
     );
-    const updated = [{ ...entry, savedAt: Date.now() }, ...existing].slice(0, MAX_HISTORY);
+    const entryId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const updated = [{ ...entry, id: entryId, savedAt: Date.now() }, ...existing].slice(0, MAX_HISTORY);
+    persistHistory(updated);
+    renderHistory(updated);
+  }
+
+  function formatSavedTime(timestamp) {
+    if (!timestamp) return "";
+    const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+    if (diffSec < 60) return "Just now";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h ago`;
+    return new Date(timestamp).toLocaleDateString();
+  }
+
+  function setHistoryOpen(open) {
+    isHistoryOpen = open;
+    translatorView.hidden = open;
+    historyView.hidden = !open;
+    historyToggleBtn.setAttribute("aria-expanded", String(open));
+    historyToggleLabel.textContent = open ? "Translator" : "History";
+    if (open) {
+      renderHistory();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      historySearchInput.focus();
+    } else {
+      sourceText.focus();
+    }
+  }
+
+  function removeHistoryEntry(entryKey) {
+    const updated = loadHistory().filter((item) => (item.id || String(item.savedAt)) !== entryKey);
     persistHistory(updated);
     renderHistory(updated);
   }
 
   function renderHistory(items = loadHistory()) {
+    const query = historySearchInput.value.trim().toLowerCase();
+    const filtered = query
+      ? items.filter((item) => {
+          const srcName = langByCode(item.src).label.toLowerCase();
+          const tgtName = langByCode(item.tgt).label.toLowerCase();
+          return (
+            item.input.toLowerCase().includes(query) ||
+            item.output.toLowerCase().includes(query) ||
+            srcName.includes(query) ||
+            tgtName.includes(query)
+          );
+        })
+      : items;
+
     historyListEl.innerHTML = "";
     historyCountEl.textContent = String(items.length);
-    emptyHistoryEl.hidden = items.length > 0;
     clearHistoryBtn.hidden = items.length === 0;
+    historySearchInput.hidden = items.length === 0;
 
-    items.forEach((item) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "history-item";
+    if (items.length === 0) {
+      historySummaryEl.textContent = "No saved translations yet.";
+      emptyHistoryEl.textContent = "Translations you run are saved here for quick replay.";
+      emptyHistoryEl.hidden = false;
+      return;
+    }
+
+    historySummaryEl.textContent = query
+      ? `Showing ${filtered.length} of ${items.length} saved translation${items.length === 1 ? "" : "s"}.`
+      : `${items.length} saved translation${items.length === 1 ? "" : "s"} stored on this device.`;
+
+    if (filtered.length === 0) {
+      emptyHistoryEl.textContent = `No saved translations match "${historySearchInput.value.trim()}".`;
+      emptyHistoryEl.hidden = false;
+      return;
+    }
+
+    emptyHistoryEl.hidden = true;
+
+    filtered.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "history-row";
+
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "history-item";
 
       const srcSpan = document.createElement("span");
       srcSpan.className = "history-src";
@@ -574,20 +652,30 @@
 
       const metaSpan = document.createElement("span");
       metaSpan.className = "history-meta";
-      metaSpan.textContent = `${langByCode(item.src).label} to ${langByCode(item.tgt).label}`;
+      const timeLabel = formatSavedTime(item.savedAt);
+      const pairLabel = `${langByCode(item.src).label} to ${langByCode(item.tgt).label}`;
+      metaSpan.textContent = timeLabel ? `${pairLabel}, ${timeLabel}` : pairLabel;
 
-      btn.append(srcSpan, tgtSpan, metaSpan);
-      btn.addEventListener("click", () => {
+      openBtn.append(srcSpan, tgtSpan, metaSpan);
+      openBtn.addEventListener("click", () => {
         sourceSelect.value = item.src;
         targetSelect.value = item.tgt;
         syncLanguageMeta();
         sourceText.value = item.input;
         updateInputControls();
         showOutput(item.output, "Restored from history");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        setHistoryOpen(false);
       });
 
-      historyListEl.appendChild(btn);
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "history-remove-btn";
+      removeBtn.textContent = "Remove";
+      removeBtn.setAttribute("aria-label", `Remove "${item.input}" from history`);
+      removeBtn.addEventListener("click", () => removeHistoryEntry(item.id || String(item.savedAt)));
+
+      row.append(openBtn, removeBtn);
+      historyListEl.appendChild(row);
     });
   }
 
@@ -635,8 +723,19 @@
   copyBtn.addEventListener("click", copyTranslation);
 
   clearHistoryBtn.addEventListener("click", () => {
+    historySearchInput.value = "";
     persistHistory([]);
     renderHistory([]);
+  });
+
+  historyToggleBtn.addEventListener("click", () => setHistoryOpen(!isHistoryOpen));
+  backToTranslatorBtn.addEventListener("click", () => setHistoryOpen(false));
+  historySearchInput.addEventListener("input", () => renderHistory());
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isHistoryOpen) {
+      setHistoryOpen(false);
+    }
   });
 
   // Initialize

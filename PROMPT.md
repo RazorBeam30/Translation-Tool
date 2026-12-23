@@ -14,7 +14,7 @@ Build a clean, single-page web app for Doraemon's **Translation Tool** (Translat
 2. **Listen Aloud (Text-to-Speech):** Uses the browser's `speechSynthesis` API to speak the translated phrase in the target language.
 3. **Swap Languages & Copy Result:** Switches source/target languages (and swaps the text when a translation exists) and copies the translated text to the clipboard.
 4. **Quick Phrases:** One-tap chips for common greetings, directions, food, and campus questions that fill the input and translate right away.
-5. **Recent History (`localStorage`):** Saves the last 10 unique translations locally so users can tap any entry to reload it or clear the list.
+5. **Dedicated History Screen (`localStorage`):** Clicking the header **History** button switches to a full History screen with the last 10 unique translations, relative timestamps, a search box to filter by text or language, per-item **Remove**, tap-to-restore, **Back to translator**, and **Clear all**.
 6. **Voice Input (progressive enhancement):** Shows a microphone button only when the browser supports Web Speech Recognition.
 
 ## What Happens When Someone Taps Each Button
@@ -25,5 +25,8 @@ Build a clean, single-page web app for Doraemon's **Translation Tool** (Translat
 - **Listen:** Speaks the current translated text in the target language voice; toggles to "Stop" while speaking so tapping again cancels playback. Shows a gentle notice if no voice is available.
 - **Copy:** Copies the translated text to the clipboard and briefly changes the button label to "Copied" for 1.8 seconds.
 - **Quick phrase chip:** Sets the input language to English (if needed), fills the chip's text into the input box, and runs translation immediately.
-- **History item:** Restores the saved languages, source text, and translation into the main panes and scrolls smoothly back up.
-- **Clear history:** Removes all saved translations from `localStorage` and displays the empty-state hint.
+- **History (header button):** Switches from the translator view to the dedicated History screen (press `Escape` or tap **Translator** / **Back to translator** to return).
+- **Search saved translations:** Filters visible history rows immediately by source text, translation text, or language name.
+- **History item:** Restores the saved languages, source text, and translation into the main panes and switches back to the translator view.
+- **Remove (history row):** Deletes only that saved entry from `localStorage` and updates the count badge.
+- **Clear all:** Removes all saved translations from `localStorage` and displays the empty-state hint.
